@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found | Factory Attendance{% endblock %}
+
+{% block content %}
+<div class="error-page text-center py-5">
+    <p class="display-1 fw-bold mb-2">404</p>
+    <h1 class="h3">Page not found</h1>
+    <p class="text-body-secondary">The page you requested could not be found.</p>
+    <a class="btn btn-primary" href="{% url 'dashboard:home' %}">Return home</a>
+</div>
+{% endblock %}

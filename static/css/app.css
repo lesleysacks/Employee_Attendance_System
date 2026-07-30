@@ -1,0 +1,29 @@
+:root {
+    --app-primary: #155eef;
+}
+
+body {
+    color: #1f2937;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--app-primary);
+    --bs-btn-border-color: var(--app-primary);
+}
+
+.card {
+    border-radius: 1rem;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 0.65rem;
+    height: 0.65rem;
+    margin-right: 0.4rem;
+    border-radius: 50%;
+    background: #198754;
+}
+
+.error-page .display-1 {
+    color: var(--app-primary);
+}
