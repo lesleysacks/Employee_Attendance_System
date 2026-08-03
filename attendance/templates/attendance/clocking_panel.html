@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance panel | Factory Attendance{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex flex-column flex-sm-row align-items-center gap-3 text-center text-sm-start">
+                    {% if employee.photo %}
+                        <img class="rounded-circle object-fit-cover" src="{{ employee.photo.url }}" alt="Photo of {{ employee.user.get_full_name }}" width="96" height="96">
+                    {% else %}
+                        <div class="rounded-circle bg-secondary-subtle d-flex align-items-center justify-content-center flex-shrink-0" aria-label="No employee photo" style="width: 96px; height: 96px;">
+                            <span class="h3 text-secondary mb-0">{{ employee.user.first_name|first }}{{ employee.user.last_name|first }}</span>
+                        </div>
+                    {% endif %}
+                    <div>
+                        <span class="badge text-bg-success mb-2">Verified</span>
+                        <h1 class="h2 mb-1">{{ employee.user.get_full_name }}</h1>
+                        <p class="text-body-secondary mb-0">{{ employee.employee_code }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Factory assignment</h2>
+                <dl class="row mb-0">
+                    <dt class="col-5">Department</dt><dd class="col-7">{{ employee.department.name }}</dd>
+                    <dt class="col-5">Shift</dt><dd class="col-7">{{ employee.shift.name }}</dd>
+                    <dt class="col-5">Factory site</dt><dd class="col-7">{{ employee.factory_site.name }}</dd>
+                    <dt class="col-5">Current time</dt><dd class="col-7 mb-0">{{ current_time|date:"j M Y, H:i" }}</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="alert alert-info" role="status">
+            Attendance actions are previewed below and will be enabled in the next issue.
+        </div>
+        <div class="row g-3" aria-label="Attendance actions unavailable">
+            <div class="col-6"><button class="btn btn-primary btn-lg w-100" type="button" disabled>Clock In</button></div>
+            <div class="col-6"><button class="btn btn-outline-primary btn-lg w-100" type="button" disabled>Start Break</button></div>
+            <div class="col-6"><button class="btn btn-outline-primary btn-lg w-100" type="button" disabled>End Break</button></div>
+            <div class="col-6"><button class="btn btn-outline-danger btn-lg w-100" type="button" disabled>Clock Out</button></div>
+        </div>
+        <p class="small text-body-secondary text-center mt-3">These controls are not active yet.</p>
+    </div>
+</div>
+{% endblock %}

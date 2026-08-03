@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Factory QR | {{ access_token.factory_site.name }}{% endblock %}
+
+{% block extra_head %}
+<style>
+    @media print {
+        nav, footer, .print-hidden { display: none !important; }
+        body, main { background: #fff !important; }
+        .qr-card { box-shadow: none !important; border: 1px solid #000 !important; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7">
+        <div class="d-flex justify-content-between align-items-center gap-3 mb-4 print-hidden">
+            <div>
+                <h1 class="h2 mb-1">Factory entry QR</h1>
+                <p class="text-body-secondary mb-0">Print or display this code at the factory entrance.</p>
+            </div>
+            <button class="btn btn-outline-primary" type="button" onclick="window.print()">Print QR</button>
+        </div>
+
+        {% if not token_is_valid %}
+            <div class="alert alert-warning" role="alert">
+                This token is not currently valid. Employees cannot use it to enter.
+            </div>
+        {% endif %}
+
+        <div class="card border-0 shadow-sm qr-card">
+            <div class="card-body p-4 p-md-5 text-center">
+                <h2 class="h3">{{ access_token.factory_site.name }}</h2>
+                <img class="img-fluid my-4" src="{% url 'attendance:token_qr_image' access_token.pk %}" alt="QR code for {{ access_token.factory_site.name }} factory entry" width="360" height="360">
+                <dl class="row text-start mb-3">
+                    <dt class="col-sm-4">Valid from</dt><dd class="col-sm-8">{{ access_token.valid_from|date:"j M Y, H:i" }}</dd>
+                    <dt class="col-sm-4">Expires</dt><dd class="col-sm-8">{{ access_token.expires_at|date:"j M Y, H:i" }}</dd>
+                </dl>
+                <p class="small text-break text-body-secondary mb-0">{{ entry_url }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

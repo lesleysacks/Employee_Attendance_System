@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Factory entry | Factory Attendance{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-md-4">
+    <div class="col-12 col-md-8 col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4 p-md-5 text-center">
+                <span class="badge text-bg-success mb-3">Access link verified</span>
+                <h1 class="h2">{{ access_token.factory_site.name }}</h1>
+                <p class="text-body-secondary mb-4">
+                    Continue to identify yourself with your employee code and PIN.
+                </p>
+                <a class="btn btn-primary btn-lg w-100" href="{% url 'attendance:verify' access_token.token %}">
+                    Continue to verification
+                </a>
+                <p class="small text-body-secondary mt-3 mb-0">
+                    Your PIN is verified securely and is never displayed or stored as plain text.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

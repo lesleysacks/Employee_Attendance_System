@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.urls import reverse
+from django.utils.html import format_html
 
 from .models import Department, FactoryAccessToken, FactorySite, Shift
 
@@ -44,6 +46,7 @@ class FactoryAccessTokenAdmin(admin.ModelAdmin):
         "expires_at",
         "is_active",
         "validity_status",
+        "qr_page_link",
     )
     search_fields = ("factory_site__name", "factory_site__code")
     list_filter = ("is_active", "factory_site")
@@ -61,3 +64,8 @@ class FactoryAccessTokenAdmin(admin.ModelAdmin):
     @admin.display(boolean=True, description="Valid now")
     def validity_status(self, obj):
         return obj.is_valid
+
+    @admin.display(description="Factory QR")
+    def qr_page_link(self, obj):
+        url = reverse("attendance:token_qr", kwargs={"pk": obj.pk})
+        return format_html('<a href="{}">View QR</a>', url)
