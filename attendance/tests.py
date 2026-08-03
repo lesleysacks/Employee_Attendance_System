@@ -1,5 +1,7 @@
+import os
 import uuid
 from datetime import date, time, timedelta
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
@@ -401,6 +403,17 @@ class StaffQRTests(AttendanceFixtureMixin, TestCase):
         response = self.client.get(self.qr_image_url())
 
         self.assertEqual(response["X-QR-Target"], expected_url)
+
+        with patch.dict(
+            os.environ,
+            {"DEMO_BASE_URL": "http://192.168.1.102:8000/"},
+        ):
+            response = self.client.get(self.qr_image_url())
+
+        self.assertEqual(
+            response["X-QR-Target"],
+            f"http://192.168.1.102:8000{self.entry_url()}",
+        )
 
     def test_qr_page_warns_when_token_is_not_currently_valid(self):
         self.access_token.is_active = False

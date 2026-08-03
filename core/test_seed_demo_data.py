@@ -362,19 +362,25 @@ class SeedDemoDataTests(TestCase):
 @override_settings(PASSWORD_HASHERS=FAST_TEST_HASHERS)
 class SeedDemoEnvironmentTests(TestCase):
     def test_environment_credentials_override_defaults(self):
+        output = io.StringIO()
         with patch.dict(
             os.environ,
             {
                 "DEMO_SUPERVISOR_USERNAME": "demo_manager",
                 "DEMO_SUPERVISOR_PASSWORD": "EnvironmentPassword!",
                 "DEMO_EMPLOYEE_PIN": "9876",
+                "DEMO_BASE_URL": "http://192.168.1.102:8000/",
             },
             clear=True,
         ):
-            call_command("seed_demo_data", stdout=io.StringIO())
+            call_command("seed_demo_data", stdout=output)
         supervisor = get_user_model().objects.get(username="demo_manager")
         self.assertTrue(supervisor.check_password("EnvironmentPassword!"))
         self.assertTrue(Employee.objects.get(employee_code="EMP001").check_pin("9876"))
+        self.assertIn(
+            "http://192.168.1.102:8000/attendance/entry/",
+            output.getvalue(),
+        )
 
     def test_invalid_pin_override_is_rejected_without_partial_data(self):
         with patch.dict(

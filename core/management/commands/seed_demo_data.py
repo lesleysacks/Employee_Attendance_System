@@ -12,6 +12,7 @@ from django.utils import timezone
 
 from attendance.models import AttendanceEvent, AttendanceSession, BreakPeriod
 from attendance.services import determine_work_date
+from core.demo_urls import build_demo_absolute_url
 from core.models import Department, FactoryAccessToken, FactorySite, Shift
 from employees.models import Employee
 
@@ -23,7 +24,6 @@ DEMO_SUPERVISOR_EMAIL = "supervisor@demo.invalid"
 DEFAULT_SUPERVISOR_USERNAME = "supervisor"
 DEFAULT_SUPERVISOR_PASSWORD = "DemoPass123!"
 DEFAULT_EMPLOYEE_PIN = "1234"
-BASE_URL = "http://127.0.0.1:8000"
 
 DEPARTMENTS = (
     ("PROD", "Production"),
@@ -607,11 +607,15 @@ class Command(BaseCommand):
         pin_source,
         access_token,
     ):
-        login_url = f"{BASE_URL}{reverse('accounts:login')}"
-        entry_url = f"{BASE_URL}{reverse('attendance:entry', args=[access_token.token])}"
-        qr_page_url = f"{BASE_URL}{reverse('attendance:token_qr', args=[access_token.pk])}"
-        qr_management_url = (
-            f"{BASE_URL}{reverse('admin:core_factoryaccesstoken_changelist')}"
+        login_url = build_demo_absolute_url(reverse("accounts:login"))
+        entry_url = build_demo_absolute_url(
+            reverse("attendance:entry", args=[access_token.token])
+        )
+        qr_page_url = build_demo_absolute_url(
+            reverse("attendance:token_qr", args=[access_token.pk])
+        )
+        qr_management_url = build_demo_absolute_url(
+            reverse("admin:core_factoryaccesstoken_changelist")
         )
         self.stdout.write(self.style.SUCCESS("Demo dataset is ready."))
         self.stdout.write(f"Supervisor login: {login_url}")

@@ -9,6 +9,7 @@ from django.views import View
 from django.views.decorators.cache import never_cache
 from django.views.generic import DetailView, ListView
 
+from core.demo_urls import build_demo_absolute_url
 from core.models import FactoryAccessToken
 from employees.models import Employee
 
@@ -279,8 +280,9 @@ class TokenQRView(StaffRequiredMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        entry_url = self.request.build_absolute_uri(
-            reverse("attendance:entry", kwargs={"token": self.object.token})
+        entry_url = build_demo_absolute_url(
+            reverse("attendance:entry", kwargs={"token": self.object.token}),
+            request=self.request,
         )
         context["entry_url"] = entry_url
         context["token_is_valid"] = token_is_valid(self.object)
@@ -293,8 +295,9 @@ class TokenQRImageView(StaffRequiredMixin, View):
             FactoryAccessToken.objects.select_related("factory_site"),
             pk=pk,
         )
-        entry_url = request.build_absolute_uri(
-            reverse("attendance:entry", kwargs={"token": access_token.token})
+        entry_url = build_demo_absolute_url(
+            reverse("attendance:entry", kwargs={"token": access_token.token}),
+            request=request,
         )
         response = HttpResponse(generate_qr_png(entry_url), content_type="image/png")
         response["Cache-Control"] = "no-store"

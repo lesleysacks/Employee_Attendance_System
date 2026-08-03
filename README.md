@@ -36,25 +36,32 @@ cp .env.example .env
 ```
 
 The seed command prints the current QR page and employee-entry URLs. Run it
-again safely at any time; existing demo records are reused.
+again safely at any time; existing demo records are reused. For phone testing,
+set `DEMO_BASE_URL` to an address the phone can reach, such as
+`http://192.168.1.102:8000`.
 
 ## Demo URLs
 
-With the development server running at `http://127.0.0.1:8000`:
+The paths below are relative to the configured demo base URL:
 
-| Page | URL |
+| Page | Path |
 | --- | --- |
-| Homepage and dashboard | <http://127.0.0.1:8000/> |
-| Supervisor login | <http://127.0.0.1:8000/accounts/login/> |
-| Employees | <http://127.0.0.1:8000/employees/> |
-| Attendance register | <http://127.0.0.1:8000/dashboard/register/> |
-| Django admin | <http://127.0.0.1:8000/admin/> |
-| Factory QR management | <http://127.0.0.1:8000/admin/core/factoryaccesstoken/> |
+| Homepage and dashboard | `/` |
+| Supervisor login | `/accounts/login/` |
+| Employees | `/employees/` |
+| Attendance register | `/dashboard/register/` |
+| Django admin | `/admin/` |
+| Factory QR management | `/admin/core/factoryaccesstoken/` |
 | Factory QR page | Printed by `seed_demo_data` |
 | Employee QR entry | Printed by `seed_demo_data` |
 
-The JSON health check remains available at
-<http://127.0.0.1:8000/health/>.
+The JSON health check is available at `/health/`.
+
+`DEMO_BASE_URL` controls seed-command URLs and QR targets. When it is unset,
+web views derive absolute URLs from the incoming request so QR codes use the
+host that opened the page. The request-less seed command uses localhost only as
+its final development fallback. When using a LAN IP, add that IP to
+`ALLOWED_HOSTS` as well.
 
 ## Demo credentials
 
@@ -75,6 +82,7 @@ Override them before seeding by setting:
 DEMO_SUPERVISOR_USERNAME=another_username
 DEMO_SUPERVISOR_PASSWORD=another_password
 DEMO_EMPLOYEE_PIN=9876
+DEMO_BASE_URL=http://192.168.1.102:8000
 ```
 
 The PIN override must be exactly four numeric digits. Employee PINs are hashed

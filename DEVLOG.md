@@ -15,3 +15,33 @@ Completed:
 
 Status:
 Ready for Issue #2 – Core Models.
+
+# Issue #7 — Demo Preparation ✅
+
+Completed:
+
+- Demo seed command
+- Idempotent demo data
+- Demo supervisor account
+- Demo employees
+- Factory QR token
+- Attendance scenarios
+- README improvements
+- Demo checklist
+- QR base URL configuration
+- Mobile phone testing completed
+
+Testing summary:
+
+- Core tests: 55 passed
+- Employee tests: 31 passed
+- Attendance tests: 83 passed
+- Dashboard tests: 59 passed
+
+Total automated tests:
+
+228 passed
+
+Status:
+
+Ready for management demonstration.
