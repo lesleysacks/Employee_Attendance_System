@@ -7,6 +7,15 @@
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="mainNavigation">
+            {% if user.is_authenticated %}
+                <div class="navbar-nav me-auto">
+                    <a class="nav-link" href="{% url 'dashboard:home' %}">Dashboard</a>
+                    {% if user.is_staff %}
+                        <a class="nav-link" href="{% url 'employees:list' %}">Employees</a>
+                        <a class="nav-link" href="{% url 'admin:index' %}">Django admin</a>
+                    {% endif %}
+                </div>
+            {% endif %}
             <div class="navbar-nav ms-auto align-items-md-center">
                 {% if user.is_authenticated %}
                     <span class="navbar-text me-md-3">{{ user.get_username }}</span>

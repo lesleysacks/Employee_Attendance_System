@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Reset PIN | {{ employee.employee_code }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="mb-4">
+            <h1 class="h2 mb-1">Reset employee PIN</h1>
+            <p class="text-body-secondary mb-0">Set a temporary PIN for {{ employee.user.get_full_name }} ({{ employee.employee_code }}).</p>
+        </div>
+        <form method="post" class="card border-0 shadow-sm" novalidate>
+            {% csrf_token %}
+            <div class="card-body p-4">
+                <p class="alert alert-info">The new PIN must contain exactly four digits. It will be securely hashed and cannot be displayed later.</p>
+                {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                {% endfor %}
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary" type="submit">Reset PIN</button>
+                    <a class="btn btn-outline-secondary" href="{% url 'employees:detail' employee.pk %}">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

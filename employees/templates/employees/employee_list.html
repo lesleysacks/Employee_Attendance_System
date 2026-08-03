@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Employees | Factory Attendance{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">Employees</h1>
+        <p class="text-body-secondary mb-0">Manage factory employee records and access status.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'employees:add' %}">Add employee</a>
+</div>
+
+<section class="card border-0 shadow-sm mb-4" aria-labelledby="employee-filters-heading">
+    <div class="card-body">
+        <h2 class="h5" id="employee-filters-heading">Search and filter</h2>
+        <form method="get" class="row g-3">
+            <div class="col-12 col-lg-4">
+                <label class="form-label" for="employee-search">Search</label>
+                <input class="form-control" id="employee-search" type="search" name="q" value="{{ filters.q }}" placeholder="Code or employee name">
+            </div>
+            <div class="col-6 col-lg-2">
+                <label class="form-label" for="department-filter">Department</label>
+                <select class="form-select" id="department-filter" name="department">
+                    <option value="">All</option>
+                    {% for department in departments %}
+                        <option value="{{ department.pk }}"{% if filters.department == department.pk|stringformat:"s" %} selected{% endif %}>{{ department.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-lg-2">
+                <label class="form-label" for="shift-filter">Shift</label>
+                <select class="form-select" id="shift-filter" name="shift">
+                    <option value="">All</option>
+                    {% for shift in shifts %}
+                        <option value="{{ shift.pk }}"{% if filters.shift == shift.pk|stringformat:"s" %} selected{% endif %}>{{ shift.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-lg-2">
+                <label class="form-label" for="site-filter">Factory site</label>
+                <select class="form-select" id="site-filter" name="factory_site">
+                    <option value="">All</option>
+                    {% for site in factory_sites %}
+                        <option value="{{ site.pk }}"{% if filters.factory_site == site.pk|stringformat:"s" %} selected{% endif %}>{{ site.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-lg-2">
+                <label class="form-label" for="status-filter">Status</label>
+                <select class="form-select" id="status-filter" name="is_active">
+                    <option value="">All</option>
+                    <option value="1"{% if filters.is_active == "1" %} selected{% endif %}>Active</option>
+                    <option value="0"{% if filters.is_active == "0" %} selected{% endif %}>Inactive</option>
+                </select>
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button class="btn btn-primary" type="submit">Apply filters</button>
+                <a class="btn btn-outline-secondary" href="{% url 'employees:list' %}">Clear</a>
+            </div>
+        </form>
+    </div>
+</section>
+
+{% if employees %}
+    <div class="d-md-none">
+        {% for employee in employees %}
+            <article class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <div class="d-flex gap-3">
+                        {% if employee.photo %}
+                            <img class="rounded-circle object-fit-cover" src="{{ employee.photo.url }}" alt="Photo of {{ employee.user.get_full_name }}" width="56" height="56">
+                        {% else %}
+                            <div class="rounded-circle bg-secondary-subtle d-flex align-items-center justify-content-center flex-shrink-0" aria-label="No employee photo" style="width: 56px; height: 56px;">
+                                <span class="fw-semibold text-secondary">{{ employee.user.first_name|first }}{{ employee.user.last_name|first }}</span>
+                            </div>
+                        {% endif %}
+                        <div class="min-w-0">
+                            <h2 class="h6 mb-1"><a href="{% url 'employees:detail' employee.pk %}">{{ employee.user.get_full_name }}</a></h2>
+                            <div class="small text-body-secondary mb-2">{{ employee.employee_code }}</div>
+                            {% if employee.is_active %}
+                                <span class="badge text-bg-success">Active</span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">Inactive</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <dl class="row small mt-3 mb-0">
+                        <dt class="col-5">Department</dt><dd class="col-7">{{ employee.department.name }}</dd>
+                        <dt class="col-5">Shift</dt><dd class="col-7">{{ employee.shift.name }}</dd>
+                        <dt class="col-5">Site</dt><dd class="col-7">{{ employee.factory_site.name }}</dd>
+                        <dt class="col-5">Started</dt><dd class="col-7 mb-0">{{ employee.employment_start_date|date:"j M Y" }}</dd>
+                    </dl>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+
+    <div class="card border-0 shadow-sm d-none d-md-block">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Employee</th>
+                        <th scope="col">Department</th>
+                        <th scope="col">Shift</th>
+                        <th scope="col">Factory site</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Started</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for employee in employees %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if employee.photo %}
+                                        <img class="rounded-circle object-fit-cover" src="{{ employee.photo.url }}" alt="" width="40" height="40">
+                                    {% else %}
+                                        <div class="rounded-circle bg-secondary-subtle d-flex align-items-center justify-content-center flex-shrink-0" aria-hidden="true" style="width: 40px; height: 40px;">
+                                            <span class="small fw-semibold text-secondary">{{ employee.user.first_name|first }}{{ employee.user.last_name|first }}</span>
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <a class="fw-semibold" href="{% url 'employees:detail' employee.pk %}">{{ employee.user.get_full_name }}</a>
+                                        <div class="small text-body-secondary">{{ employee.employee_code }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ employee.department.name }}</td>
+                            <td>{{ employee.shift.name }}</td>
+                            <td>{{ employee.factory_site.name }}</td>
+                            <td>
+                                {% if employee.is_active %}
+                                    <span class="badge text-bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge text-bg-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ employee.employment_start_date|date:"j M Y" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if is_paginated %}
+        <nav class="mt-4" aria-label="Employee list pages">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a></li>
+                {% endif %}
+                <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+            <h2 class="h5">No employees found</h2>
+            <p class="text-body-secondary">Adjust the filters or add the first employee.</p>
+            <a class="btn btn-primary" href="{% url 'employees:add' %}">Add employee</a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
