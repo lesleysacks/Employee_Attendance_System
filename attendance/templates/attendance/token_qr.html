@@ -8,6 +8,8 @@
         nav, footer, .print-hidden { display: none !important; }
         body, main { background: #fff !important; }
         .qr-card { box-shadow: none !important; border: 1px solid #000 !important; }
+        .qr-card img { width: 95mm !important; height: 95mm !important; }
+        @page { margin: 12mm; }
     }
 </style>
 {% endblock %}
@@ -37,7 +39,8 @@
                     <dt class="col-sm-4">Valid from</dt><dd class="col-sm-8">{{ access_token.valid_from|date:"j M Y, H:i" }}</dd>
                     <dt class="col-sm-4">Expires</dt><dd class="col-sm-8">{{ access_token.expires_at|date:"j M Y, H:i" }}</dd>
                 </dl>
-                <p class="small text-break text-body-secondary mb-0">{{ entry_url }}</p>
+                <p class="small text-break text-body-secondary mb-1">Employee entry address</p>
+                <p class="fw-semibold text-break mb-0">{{ entry_url }}</p>
             </div>
         </div>
     </div>

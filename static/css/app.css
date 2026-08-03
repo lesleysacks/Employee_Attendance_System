@@ -27,3 +27,17 @@ body {
 .error-page .display-1 {
     color: var(--app-primary);
 }
+
+.navbar-brand .badge {
+    font-size: 0.58em;
+    vertical-align: 0.15em;
+}
+
+@media (max-width: 575.98px) {
+    .btn {
+        min-height: 2.75rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+}

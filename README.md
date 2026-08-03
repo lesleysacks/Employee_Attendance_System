@@ -1,55 +1,170 @@
 # Factory Attendance
 
-A small Django proof of concept that will support factory employee attendance
-workflows. Issue #1 provides the project foundation, shared Bootstrap templates,
-supervisor authentication, and a health check. Employee and attendance domain
-models are intentionally deferred.
+A Django proof of concept for factory employee attendance. It includes employee
+management, factory QR entry, PIN verification, attendance clocking, audit
+events, supervisor reporting, and a repeatable demonstration dataset.
 
-## Requirements
+This application is intended for a local management demonstration. It is not
+production-ready.
 
-- Python 3.12+
-- SQLite (included with Python)
+## Quick start
 
-## Setup
+Python 3.12 or later and SQLite are required.
 
-From the repository root:
-
-```bash
+```text
 python -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
+activate the environment
 python -m pip install -r requirements.txt
-cp .env.example .env
+copy .env.example to .env
 python manage.py migrate
-python manage.py createsuperuser
+python manage.py seed_demo_data
 python manage.py runserver
 ```
 
-On Windows PowerShell, activate the environment with:
+Activate the environment on Windows PowerShell with:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 Copy-Item .env.example .env
 ```
 
-Open <http://127.0.0.1:8000/>. Supervisors can sign in at
-<http://127.0.0.1:8000/accounts/login/> and the JSON health check is available
-at <http://127.0.0.1:8000/health/>.
+On macOS or Linux, use:
 
-## Environment variables
+```bash
+source .venv/bin/activate
+cp .env.example .env
+```
 
-| Variable | Purpose | Development default |
-| --- | --- | --- |
-| `SECRET_KEY` | Django cryptographic signing key | Clearly marked development-only fallback |
-| `DEBUG` | Enables Django debug mode | `True` |
-| `ALLOWED_HOSTS` | Comma-separated host names | `localhost,127.0.0.1` |
+The seed command prints the current QR page and employee-entry URLs. Run it
+again safely at any time; existing demo records are reused.
 
-Never use the fallback secret key in a shared, staging, or production
-environment. Generate a unique value and store it in `.env`, which Git ignores.
+## Demo URLs
+
+With the development server running at `http://127.0.0.1:8000`:
+
+| Page | URL |
+| --- | --- |
+| Homepage and dashboard | <http://127.0.0.1:8000/> |
+| Supervisor login | <http://127.0.0.1:8000/accounts/login/> |
+| Employees | <http://127.0.0.1:8000/employees/> |
+| Attendance register | <http://127.0.0.1:8000/dashboard/register/> |
+| Django admin | <http://127.0.0.1:8000/admin/> |
+| Factory QR management | <http://127.0.0.1:8000/admin/core/factoryaccesstoken/> |
+| Factory QR page | Printed by `seed_demo_data` |
+| Employee QR entry | Printed by `seed_demo_data` |
+
+The JSON health check remains available at
+<http://127.0.0.1:8000/health/>.
+
+## Demo credentials
+
+The local defaults are:
+
+- Supervisor username: `supervisor`
+- Supervisor password: `DemoPass123!`
+- Employee codes: `EMP001` through `EMP010`
+- Shared temporary employee PIN: `1234`
+
+The demo supervisor has local admin access so the QR-token management page can
+be demonstrated. These credentials are deliberately convenient and unsafe for
+production.
+
+Override them before seeding by setting:
+
+```text
+DEMO_SUPERVISOR_USERNAME=another_username
+DEMO_SUPERVISOR_PASSWORD=another_password
+DEMO_EMPLOYEE_PIN=9876
+```
+
+The PIN override must be exactly four numeric digits. Employee PINs are hashed
+with Django's configured password hasher; raw PINs are never stored. Employee
+Django users have unusable passwords and cannot use the supervisor login.
+
+An ordinary rerun does not overwrite a supervisor password changed after the
+first seed. Apply the configured password explicitly with:
+
+```text
+python manage.py seed_demo_data --reset-supervisor-password
+```
+
+## Demo data and reset
+
+Create or refresh the demo dataset with:
+
+```text
+python manage.py seed_demo_data
+```
+
+Reset and immediately recreate it with fresh attendance scenarios and a newly
+valid QR token:
+
+```text
+python manage.py seed_demo_data --reset
+```
+
+The reset scope is identified by:
+
+- factory-site code `DMF01` and exact demo name;
+- employee codes `EMP001`–`EMP010` paired with `demo_emp001`–`demo_emp010`
+  Django usernames and the demo site;
+- supervisor name/email marker `Demo Supervisor` / `supervisor@demo.invalid`;
+- deterministic demo access-token UUID;
+- attendance audit notes beginning with `[DEMO_SEED_V1]`.
+
+Reset deletes attendance belonging to the positively identified demo employees,
+including actions performed during rehearsal. It never selects employees by
+code alone. Departments, shifts, and the site are removed only when nothing
+outside the demo depends on them; otherwise they are retained and reused.
+
+## Demonstration flow
+
+1. Start the server.
+2. Log in as supervisor.
+3. Show employee management.
+4. Show the factory QR page.
+5. Open the employee QR entry URL on a phone.
+6. Verify an employee with code and PIN. Use `EMP006` or `EMP007`, which start
+   without attendance.
+7. Clock in.
+8. Start break.
+9. End break.
+10. Clock out.
+11. Return to the supervisor dashboard.
+12. Show the updated register.
+13. Show late, incomplete, and needs-review scenarios. The older scenarios use
+    dates printed relative to the seed date.
+14. Export the CSV.
+
+For the cleanest rehearsal, run `python manage.py seed_demo_data --reset`
+immediately before starting the server.
 
 ## Useful checks
 
-```bash
+```text
+python manage.py makemigrations --check
 python manage.py check
-python manage.py migrate
+python manage.py test core
+python manage.py test employees
+python manage.py test attendance
+python manage.py test dashboard
 ```
+
+## Limitations
+
+- This is a proof of concept, not production-ready.
+- QR links can be shared until expiry.
+- Session-based brute-force protection is bypassable with a new browser session.
+- SQLite has limited concurrency.
+- There is no payroll integration.
+- There is no leave or overtime management.
+- There is no biometric verification.
+- There is no GPS or factory Wi-Fi enforcement.
+- There is no centralized rate limiting.
+- Stale attendance sessions are not closed automatically.
+- A privacy and POPIA review is still required.
+- Production deployment, monitoring, backups, and disaster recovery are not
+  implemented.
+
+Never use the development secret key, demo credentials, or SQLite database in a
+shared or production environment.
