@@ -26,26 +26,52 @@
 
         <div class="card border-0 shadow-sm mb-4">
             <div class="card-body p-4">
-                <h2 class="h5 mb-3">Factory assignment</h2>
+                <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+                    <h2 class="h5 mb-0">Current attendance</h2>
+                    {% if attendance_session %}
+                        {% if attendance_session.status == "WORKING" %}
+                            <span class="badge text-bg-success">Working</span>
+                        {% elif attendance_session.status == "ON_BREAK" %}
+                            <span class="badge text-bg-warning">On break</span>
+                        {% else %}
+                            <span class="badge text-bg-secondary">{{ attendance_session.get_status_display }}</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="badge text-bg-secondary">Not started</span>
+                    {% endif %}
+                </div>
                 <dl class="row mb-0">
                     <dt class="col-5">Department</dt><dd class="col-7">{{ employee.department.name }}</dd>
                     <dt class="col-5">Shift</dt><dd class="col-7">{{ employee.shift.name }}</dd>
                     <dt class="col-5">Factory site</dt><dd class="col-7">{{ employee.factory_site.name }}</dd>
+                    {% if attendance_session.clock_in_time %}
+                        <dt class="col-5">Clocked in</dt><dd class="col-7">{{ attendance_session.clock_in_time|date:"j M Y, H:i" }}</dd>
+                    {% endif %}
+                    {% if active_break %}
+                        <dt class="col-5">Break started</dt><dd class="col-7">{{ active_break.start_time|date:"H:i" }}</dd>
+                    {% endif %}
+                    <dt class="col-5">Completed breaks</dt><dd class="col-7">{{ attendance_session.total_break_minutes|default:0 }} minutes</dd>
                     <dt class="col-5">Current time</dt><dd class="col-7 mb-0">{{ current_time|date:"j M Y, H:i" }}</dd>
                 </dl>
             </div>
         </div>
 
-        <div class="alert alert-info" role="status">
-            Attendance actions are previewed below and will be enabled in the next issue.
-        </div>
-        <div class="row g-3" aria-label="Attendance actions unavailable">
-            <div class="col-6"><button class="btn btn-primary btn-lg w-100" type="button" disabled>Clock In</button></div>
-            <div class="col-6"><button class="btn btn-outline-primary btn-lg w-100" type="button" disabled>Start Break</button></div>
-            <div class="col-6"><button class="btn btn-outline-primary btn-lg w-100" type="button" disabled>End Break</button></div>
-            <div class="col-6"><button class="btn btn-outline-danger btn-lg w-100" type="button" disabled>Clock Out</button></div>
-        </div>
-        <p class="small text-body-secondary text-center mt-3">These controls are not active yet.</p>
+        {% if action_buttons %}
+            <div class="row g-3" aria-label="Available attendance actions">
+                {% for button in action_buttons %}
+                    <div class="{% if action_buttons|length == 1 %}col-12{% else %}col-6{% endif %}">
+                        <form method="post" action="{% url 'attendance:action' button.action %}">
+                            {% csrf_token %}
+                            <button class="btn {{ button.button_class }} btn-lg w-100" type="submit">{{ button.label }}</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-secondary text-center mb-0" role="status">
+                No attendance actions are currently available.
+            </div>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

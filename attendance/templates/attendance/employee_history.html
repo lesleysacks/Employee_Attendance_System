@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance history | {{ employee.employee_code }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+    <div>
+        <a class="small" href="{% url 'employees:detail' employee.pk %}">&larr; Back to employee</a>
+        <h1 class="h2 mt-2 mb-1">Attendance history</h1>
+        <p class="text-body-secondary mb-0">{{ employee.user.get_full_name }} · {{ employee.employee_code }}</p>
+    </div>
+</div>
+
+{% if attendance_sessions %}
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Work date</th>
+                        <th scope="col">Shift</th>
+                        <th scope="col">Clock in</th>
+                        <th scope="col">Clock out</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Late</th>
+                        <th scope="col">Break</th>
+                        <th scope="col">Work</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for attendance_session in attendance_sessions %}
+                        <tr>
+                            <td>{{ attendance_session.work_date|date:"j M Y" }}</td>
+                            <td>{{ attendance_session.shift.name }}</td>
+                            <td>{{ attendance_session.clock_in_time|date:"H:i"|default:"—" }}</td>
+                            <td>{{ attendance_session.clock_out_time|date:"H:i"|default:"—" }}</td>
+                            <td>{{ attendance_session.get_status_display }}</td>
+                            <td>{% if attendance_session.is_late %}{{ attendance_session.late_minutes }} min{% else %}No{% endif %}</td>
+                            <td>{{ attendance_session.total_break_minutes }} min</td>
+                            <td>{{ attendance_session.total_work_minutes }} min</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if is_paginated %}
+        <nav class="mt-4" aria-label="Attendance history pages">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>{% endif %}
+                <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+                {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>{% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="card border-0 shadow-sm"><div class="card-body py-5 text-center">
+        <h2 class="h5">No attendance records</h2>
+        <p class="text-body-secondary mb-0">This employee has not recorded attendance yet.</p>
+    </div></div>
+{% endif %}
+{% endblock %}

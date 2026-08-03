@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Clock-out complete | Factory Attendance{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-md-4">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <span class="badge text-bg-success mb-3">Clock-out complete</span>
+                    <h1 class="h2">Thank you, {{ summary.employee_name }}</h1>
+                    <p class="text-body-secondary mb-0">Your attendance session was recorded successfully.</p>
+                </div>
+                <dl class="row mb-4">
+                    <dt class="col-6">Clock in</dt><dd class="col-6">{{ summary.clock_in_time|date:"j M Y, H:i" }}</dd>
+                    <dt class="col-6">Clock out</dt><dd class="col-6">{{ summary.clock_out_time|date:"j M Y, H:i" }}</dd>
+                    <dt class="col-6">Break time</dt><dd class="col-6">{{ summary.total_break_minutes }} minutes</dd>
+                    <dt class="col-6">Working time</dt><dd class="col-6">{{ summary.total_work_minutes }} minutes</dd>
+                    <dt class="col-6">Arrival</dt>
+                    <dd class="col-6 mb-0">
+                        {% if summary.is_late %}Late by {{ summary.late_minutes }} minutes{% else %}On time{% endif %}
+                    </dd>
+                </dl>
+                <p class="small text-body-secondary text-center mb-0">Scan the factory QR code to start another verified attendance flow.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

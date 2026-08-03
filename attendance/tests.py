@@ -315,7 +315,7 @@ class VerifiedSessionTests(AttendanceFixtureMixin, TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, self.employee.employee_code)
-        self.assertContains(response, "These controls are not active yet.")
+        self.assertContains(response, "Clock In")
 
     def test_token_invalidated_after_verification_clears_session(self):
         self.verify_employee()
