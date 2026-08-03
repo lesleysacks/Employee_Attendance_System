@@ -1,0 +1,69 @@
+{% load dashboard_extras tz %}
+<div class="table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th scope="col"><span class="visually-hidden">Photo</span></th>
+                <th scope="col">Employee</th>
+                <th scope="col">Full name</th>
+                <th scope="col">Department</th>
+                <th scope="col">Shift</th>
+                <th scope="col">Factory site</th>
+                <th scope="col">Work date</th>
+                <th scope="col">Clock in</th>
+                <th scope="col">Status</th>
+                <th scope="col">Break</th>
+                <th scope="col">Clock out</th>
+                <th scope="col">Late</th>
+                <th scope="col">Late by</th>
+                <th scope="col">Work time</th>
+                <th scope="col">Record health</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% timezone "Africa/Johannesburg" %}
+            {% for row in register_rows %}
+                <tr{% if row.record_health == "Incomplete" or row.record_health == "Needs review" %} class="table-warning"{% endif %}>
+                    <td>
+                        {% if row.employee.photo %}
+                            <img src="{{ row.employee.photo.url }}" class="rounded-circle object-fit-cover" width="36" height="36" alt="Photo of {{ row.employee.user.get_full_name }}">
+                        {% else %}
+                            <span class="d-inline-flex rounded-circle bg-secondary-subtle align-items-center justify-content-center fw-semibold" style="width:36px;height:36px" aria-label="No employee photo">{{ row.employee.user.first_name|first|default:"?" }}</span>
+                        {% endif %}
+                    </td>
+                    <td><a href="{% url 'employees:detail' row.employee.pk %}" class="text-nowrap">{{ row.employee.employee_code }}</a></td>
+                    <td class="text-nowrap">{{ row.employee.user.get_full_name|default:row.employee.user.username }}</td>
+                    <td>{{ row.employee.department.name }}</td>
+                    <td class="text-nowrap">{% if row.session %}{{ row.session.shift.name }}{% else %}{{ row.employee.shift.name }}{% endif %}</td>
+                    <td>{% if row.session %}{{ row.session.factory_site.name }}{% else %}{{ row.employee.factory_site.name }}{% endif %}</td>
+                    <td class="text-nowrap">{{ selected_date|date:"Y-m-d" }}</td>
+                    <td>{% if row.session.clock_in_time %}{{ row.session.clock_in_time|date:"H:i" }}{% endif %}</td>
+                    <td>
+                        {% if row.session %}
+                            <a href="{% url 'dashboard:session_detail' row.session.pk %}" class="badge text-bg-{% if row.session.status == 'COMPLETED' %}success{% elif row.session.status == 'ON_BREAK' %}info{% elif row.session.status == 'INCOMPLETE' %}danger{% elif row.session.status == 'WORKING' %}primary{% else %}secondary{% endif %} text-decoration-none">{{ row.session.get_status_display }}</a>
+                        {% else %}
+                            <span class="badge text-bg-secondary">Not clocked in</span>
+                        {% endif %}
+                    </td>
+                    <td>{% if row.session %}{{ row.session.total_break_minutes|format_duration }}{% endif %}</td>
+                    <td>{% if row.session.clock_out_time %}{{ row.session.clock_out_time|date:"H:i" }}{% endif %}</td>
+                    <td>{% if row.session.is_late %}<span class="badge text-bg-warning">Late</span>{% elif row.session %}On time{% endif %}</td>
+                    <td>{% if row.session.is_late %}{{ row.session.late_minutes|format_duration }}{% endif %}</td>
+                    <td>{% if row.session %}{{ row.session.total_work_minutes|format_duration }}{% endif %}</td>
+                    <td>
+                        <span class="badge text-bg-{% if row.record_health == 'Good' %}success{% elif row.record_health == 'Late' %}warning{% elif row.record_health == 'On break' %}info{% elif row.record_health == 'Not clocked in' %}secondary{% else %}danger{% endif %}">{{ row.record_health }}</span>
+                        {% if row.needs_review %}
+                            <div class="small mt-1 text-nowrap" aria-label="Duplicate sessions">
+                                Sessions:
+                                {% for duplicate in row.duplicate_sessions %}<a href="{% url 'dashboard:session_detail' duplicate.pk %}">#{{ duplicate.pk }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="15" class="text-center text-body-secondary py-4">No employees match the selected filters.</td></tr>
+            {% endfor %}
+            {% endtimezone %}
+        </tbody>
+    </table>
+</div>

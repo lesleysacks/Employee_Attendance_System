@@ -1,0 +1,44 @@
+<form method="get" class="card card-body mb-4" novalidate>
+    <div class="row g-3 align-items-end">
+        <div class="col-12 col-sm-6 col-lg-2">
+            <label class="form-label" for="{{ filter_form.date.id_for_label }}">Work date</label>
+            {{ filter_form.date }}
+            {% for error in filter_form.date.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-12 col-sm-6 col-lg-2">
+            <label class="form-label" for="{{ filter_form.factory_site.id_for_label }}">Factory site</label>
+            {{ filter_form.factory_site }}
+        </div>
+        <div class="col-12 col-sm-6 col-lg-2">
+            <label class="form-label" for="{{ filter_form.department.id_for_label }}">Department</label>
+            {{ filter_form.department }}
+        </div>
+        <div class="col-12 col-sm-6 col-lg-2">
+            <label class="form-label" for="{{ filter_form.shift.id_for_label }}">Shift</label>
+            {{ filter_form.shift }}
+        </div>
+        <div class="col-12 col-sm-6 col-lg-2">
+            <label class="form-label" for="{{ filter_form.status.id_for_label }}">Status</label>
+            {{ filter_form.status }}
+        </div>
+        <div class="col-12 col-sm-6 col-lg-2">
+            <label class="form-label" for="{{ filter_form.late_status.id_for_label }}">Late status</label>
+            {{ filter_form.late_status }}
+        </div>
+        <div class="col-12 col-lg-5">
+            <label class="form-label" for="{{ filter_form.q.id_for_label }}">Employee search</label>
+            {{ filter_form.q }}
+        </div>
+        <div class="col-12 col-lg-7 d-flex flex-wrap gap-2">
+            <button class="btn btn-primary" type="submit">Apply filters</button>
+            <a class="btn btn-outline-secondary" href="{{ reset_url }}">Clear</a>
+            <a class="btn btn-outline-secondary" href="{{ request.get_full_path }}">Refresh</a>
+            <a class="btn btn-outline-success ms-lg-auto" href="{% url 'dashboard:register_export' %}{% if filter_query %}?{{ filter_query }}{% endif %}">Export CSV</a>
+        </div>
+    </div>
+    {% for field in filter_form %}
+        {% if field.name != "date" %}
+            {% for error in field.errors %}<div class="text-danger small mt-2">{{ field.label }}: {{ error }}</div>{% endfor %}
+        {% endif %}
+    {% endfor %}
+</form>

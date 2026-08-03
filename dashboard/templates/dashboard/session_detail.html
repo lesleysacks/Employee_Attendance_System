@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load dashboard_extras tz %}
+
+{% block title %}Attendance Session #{{ attendance_session.pk }} | Factory Attendance{% endblock %}
+
+{% block content %}
+{% timezone "Africa/Johannesburg" %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+        <h1 class="h2 mb-1">Attendance session #{{ attendance_session.pk }}</h1>
+        <p class="text-body-secondary mb-0">{{ attendance_session.employee }} · {{ attendance_session.work_date|date:"j F Y" }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" href="{% url 'attendance:employee_history' attendance_session.employee.pk %}">Employee history</a>
+        <a class="btn btn-outline-secondary" href="{% url 'dashboard:register' %}?date={{ attendance_session.work_date|date:'Y-m-d' }}">Daily register</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h5">Employee and assignment</h2>
+            <dl class="row mb-0">
+                <dt class="col-sm-5">Employee</dt><dd class="col-sm-7"><a href="{% url 'employees:detail' attendance_session.employee.pk %}">{{ attendance_session.employee }}</a></dd>
+                <dt class="col-sm-5">Department</dt><dd class="col-sm-7">{{ attendance_session.employee.department }}</dd>
+                <dt class="col-sm-5">Assigned shift</dt><dd class="col-sm-7">{{ attendance_session.shift }}</dd>
+                <dt class="col-sm-5">Factory site</dt><dd class="col-sm-7">{{ attendance_session.factory_site }}</dd>
+                <dt class="col-sm-5">Work date</dt><dd class="col-sm-7">{{ attendance_session.work_date|date:"Y-m-d" }}</dd>
+            </dl>
+        </div></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h5">Attendance totals</h2>
+            <dl class="row mb-0">
+                <dt class="col-sm-5">Status</dt><dd class="col-sm-7">{{ attendance_session.get_status_display }}</dd>
+                <dt class="col-sm-5">Clock in</dt><dd class="col-sm-7">{{ attendance_session.clock_in_time|date:"Y-m-d H:i"|default:"—" }}</dd>
+                <dt class="col-sm-5">Clock out</dt><dd class="col-sm-7">{{ attendance_session.clock_out_time|date:"Y-m-d H:i"|default:"—" }}</dd>
+                <dt class="col-sm-5">Late</dt><dd class="col-sm-7">{% if attendance_session.is_late %}Yes ({{ attendance_session.late_minutes|format_duration }}){% else %}No{% endif %}</dd>
+                <dt class="col-sm-5">Break time</dt><dd class="col-sm-7">{{ attendance_session.total_break_minutes|format_duration }}</dd>
+                <dt class="col-sm-5">Work time</dt><dd class="col-sm-7">{{ attendance_session.total_work_minutes|format_duration }}</dd>
+                <dt class="col-sm-5">Complete</dt><dd class="col-sm-7">{{ attendance_session.is_complete|yesno:"Yes,No" }}</dd>
+            </dl>
+        </div></div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header fw-semibold">Break periods</div>
+    <div class="table-responsive"><table class="table mb-0">
+        <thead><tr><th>Start</th><th>End</th><th>Duration</th><th>Status</th></tr></thead>
+        <tbody>
+            {% for break_period in attendance_session.break_periods.all %}
+                <tr><td>{{ break_period.start_time|date:"Y-m-d H:i" }}</td><td>{{ break_period.end_time|date:"Y-m-d H:i"|default:"—" }}</td><td>{{ break_period.duration_minutes|format_duration }}</td><td>{% if break_period.is_complete %}Complete{% else %}<span class="badge text-bg-info">Open</span>{% endif %}</td></tr>
+            {% empty %}<tr><td colspan="4" class="text-body-secondary text-center py-3">No breaks recorded.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div class="fw-semibold">Attendance event audit trail</div>
+        <div class="small text-body-secondary">Events are immutable audit records and cannot be edited here.</div>
+    </div>
+    <div class="table-responsive"><table class="table mb-0">
+        <thead><tr><th>Time</th><th>Action</th><th>Factory site</th><th>IP address</th><th>User agent</th><th>Notes</th></tr></thead>
+        <tbody>
+            {% for event in attendance_session.events.all %}
+                <tr>
+                    <td class="text-nowrap">{{ event.timestamp|date:"Y-m-d H:i:s" }}</td>
+                    <td>{{ event.get_action_display }}</td>
+                    <td>{{ event.factory_site }}</td>
+                    <td>{% if user.is_staff %}{{ event.ip_address|default:"—" }}{% endif %}</td>
+                    <td>{{ event.user_agent|truncatechars:120|default:"—" }}</td>
+                    <td>{{ event.notes|default:"—" }}</td>
+                </tr>
+            {% empty %}<tr><td colspan="6" class="text-body-secondary text-center py-3">No audit events recorded.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</div>
+{% endtimezone %}
+{% endblock %}

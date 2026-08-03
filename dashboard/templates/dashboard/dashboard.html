@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Supervisor Dashboard | Factory Attendance{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h2 mb-1">Supervisor dashboard</h1>
+        <p class="text-body-secondary mb-0">Attendance overview for {{ selected_date|date:"j F Y" }}</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'dashboard:register' %}{% if filter_query %}?{{ filter_query }}{% endif %}">Open full register</a>
+</div>
+
+{% url 'dashboard:home' as reset_url %}
+{% include "dashboard/_filters.html" %}
+{% include "dashboard/_summary_cards.html" %}
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Attendance register</span>
+        <span class="small text-body-secondary">Showing {{ register_rows|length }} of {{ register_result_count }}</span>
+    </div>
+    {% include "dashboard/_register_table.html" %}
+</div>
+{% endblock %}

@@ -11,8 +11,9 @@
                 <div class="navbar-nav me-auto">
                     <a class="nav-link" href="{% url 'dashboard:home' %}">Dashboard</a>
                     {% if user.is_staff %}
+                        <a class="nav-link" href="{% url 'dashboard:register' %}">Attendance Register</a>
                         <a class="nav-link" href="{% url 'employees:list' %}">Employees</a>
-                        <a class="nav-link" href="{% url 'admin:core_factoryaccesstoken_changelist' %}">Factory QR tokens</a>
+                        <a class="nav-link" href="{% url 'admin:core_factoryaccesstoken_changelist' %}">Factory QR</a>
                         <a class="nav-link" href="{% url 'admin:index' %}">Django admin</a>
                     {% endif %}
                 </div>
